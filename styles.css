@@ -968,3 +968,24 @@ nav a.active { border-bottom: 1px solid var(--text); padding-bottom: 4px; }
   height: calc(100vh - 76px);   /* fallback for older browsers */
   height: calc(100svh - 76px);
 }
+
+:root {
+  --surface: #1a1a1a;
+  --border: #2a2a2a;
+}
+
+header,
+.mobile-menu {
+  background: var(--surface);
+  backdrop-filter: none;
+  border-bottom: 1px solid var(--border);
+}
+
+.footer-wrap {
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+}
+
+.footer-wrap .footer {
+  border-top: none;
+}
