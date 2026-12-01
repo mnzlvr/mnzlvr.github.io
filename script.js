@@ -8,3 +8,11 @@ const observer = new IntersectionObserver(entries => {
 
 sections.forEach(sec => observer.observe(sec));
 
+// Highlight the current page in the desktop and mobile navigation
+(function () {
+  const clean = s => (s || '').replace(/\.html$/, '') || 'index';
+  const current = clean(location.pathname.split('/').pop());
+  document.querySelectorAll('nav a, .mobile-menu a').forEach(a => {
+    if (clean(a.getAttribute('href')) === current) a.classList.add('active');
+  });
+})();
