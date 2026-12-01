@@ -936,7 +936,7 @@ nav a.active { border-bottom: 1px solid var(--text); padding-bottom: 4px; }
 .footer-wrap .footer { color: var(--muted); border-top: none; font-size: 0.8rem; letter-spacing: 0.08em; }
 .footer-legal-link { color: var(--muted) !important; font-size: 11px; opacity: 1; }
 .footer-legal-link:hover { color: var(--text) !important; }
-.footer-wrap .social-icons img { opacity: 0.6; }
+.footer-wrap .social-icons img { filter: invert(1); opacity: 0.6; }
 .footer-wrap .social-icons a:hover img { opacity: 1; }
 
 /* Legal pages */
