@@ -958,3 +958,28 @@ header,
   border-top: 1px solid #262626;
 }
 .footer-wrap .footer { border-top: none; }
+
+/* HERO TITLE: scales with the screen so it always fits */
+.hero-content {
+  padding: 0 1.25rem;
+}
+
+.hero-content h1 {
+  font-size: clamp(1.35rem, 6vw, 2.4rem);
+  letter-spacing: 0.35em;
+  line-height: 1.4;
+  overflow-wrap: break-word;
+}
+
+@media (max-width: 600px) {
+  .hero-content h1 {
+    letter-spacing: 0.18em;
+  }
+}
+
+/* iPhone Safari: 100vh includes the hidden address bar, which pushes the
+   bottom of the hero (and the arrow) off-screen. svh uses the visible area. */
+.hero-cinematic {
+  height: calc(100vh - 76px);   /* fallback for older browsers */
+  height: calc(100svh - 76px);
+}
