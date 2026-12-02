@@ -974,11 +974,32 @@ nav a.active { border-bottom: 1px solid var(--text); padding-bottom: 4px; }
   --border: #2a2a2a;
 }
 
-/* Header: dark and translucent, blends with the page */
-header,
-.mobile-menu {
+/* Header: dark translucent bar. The blur lives on a pseudo-element so the
+   mobile menu (a child of the header) can also blur the page behind it. */
+header {
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border-bottom: 1px solid var(--border);
+}
+
+header::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
   background: rgba(14, 14, 14, 0.85);
+  -webkit-backdrop-filter: blur(6px);
   backdrop-filter: blur(6px);
+}
+
+/* Mobile dropdown: more transparent, stronger blur, attached to the header */
+.mobile-menu {
+  top: 100%;
+  background: rgba(14, 14, 14, 0.72);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  border-top: 0;
   border-bottom: 1px solid var(--border);
 }
 
