@@ -974,13 +974,15 @@ nav a.active { border-bottom: 1px solid var(--text); padding-bottom: 4px; }
   --border: #2a2a2a;
 }
 
+/* Header: dark and translucent, blends with the page */
 header,
 .mobile-menu {
-  background: var(--surface);
-  backdrop-filter: none;
+  background: rgba(14, 14, 14, 0.85);
+  backdrop-filter: blur(6px);
   border-bottom: 1px solid var(--border);
 }
 
+/* Footer: grey */
 .footer-wrap {
   background: var(--surface);
   border-top: 1px solid var(--border);
