@@ -16,7 +16,7 @@
   <meta property="og:url" content="https://www.olivermunozphotography.com/contact.html">
 
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon.png">
-  <link rel="stylesheet" href="styles.css?v=4">
+  <link rel="stylesheet" href="styles.css?v=5">
   <link href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
 
   <script>
@@ -27,7 +27,7 @@
 <body>
 
   <header>
-  <div class="logo">OLIVER MUÑOZ</div>
+  <a href="index.html" class="logo">OLIVER MUÑOZ</a>
 
   <div class="mobile-menu-icon" id="mobileMenuButton">☰</div>
 
@@ -50,16 +50,30 @@
    </nav>
 </header>
 
-  <!-- <section class="section visible">
-    <h1 class="page-title">Contact</h1> -->
-
-    <div class="contact-intro">
-      <p style="margin-top: 2rem;">
-        For bookings, collaborations, or any inquiries, please send an email to 
-        <a href="mailto:contact@olivermunozphotography.com">contact@olivermunozphotography.com</a>
-      </p>
+  <main class="contact-page">
+    <div class="page-header">
+      <h1 class="page-title">Contact</h1>
     </div>
 
+    <ul class="contact-services">
+      <li>Live concerts</li>
+      <li>Artists &amp; bands</li>
+      <li>Events</li>
+    </ul>
+
+    <p class="contact-lead">
+      Based in Berlin. For bookings, collaborations or any inquiry, feel free to get in touch by email.
+    </p>
+
+    <a class="contact-email" href="mailto:contact@olivermunozphotography.com">contact@olivermunozphotography.com</a>
+
+    <div class="contact-actions">
+      <button class="btn" type="button" data-copy="contact@olivermunozphotography.com">Copy address</button>
+      <a class="btn" href="https://www.instagram.com/mnzlvr" target="_blank" rel="noopener">Instagram</a>
+    </div>
+
+    <p class="contact-meta">Berlin, Germany</p>
+  </main>
 
   <!---
   
@@ -104,7 +118,7 @@
     
   </footer> 
 
-<script src="script.js?v=4"></script>
+<script src="script.js?v=5"></script>
 
 <script>
   const mobileMenuButton = document.getElementById("mobileMenuButton");
