@@ -127,38 +127,58 @@
     let token = 0;       // lets a newer request cancel an older one (fast swiping)
     let lastFocus = null;
 
-    const srcOf = el => el.currentSrc || el.src;
+    const thumbOf = el => el.currentSrc || el.src;               // small version shown in the grid
+    const fullOf = el => el.dataset.full || thumbOf(el);          // big version for the lightbox
     const wrap = i => (i + total) % total;
+    const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
 
     function preload(i) {
       const p = new Image();
-      p.src = srcOf(galleryImgs[wrap(i)]);
+      p.src = fullOf(galleryImgs[wrap(i)]);
     }
 
     function show(i) {
       index = wrap(i);
       const el = galleryImgs[index];
       const mine = ++token;
+      const full = fullOf(el);
+      const thumb = thumbOf(el);
 
       lbImg.classList.add('lb-fading');
 
+      // start loading the big photo right away
       const loader = new Image();
-      const loaded = new Promise(resolve => {
+      const fullReady = new Promise(resolve => {
         loader.onload = resolve;
         loader.onerror = resolve;
       });
-      loader.src = srcOf(el);
-      const pause = new Promise(resolve => setTimeout(resolve, reduceMotion ? 0 : 140));
+      loader.src = full;
 
-      Promise.all([loaded, pause]).then(() => {
-        if (mine !== token) return;            // a newer image was requested meanwhile
-        lbImg.src = loader.src;
+      // wait for the fade-out, and give the big photo a moment (already cached
+      // when it was preloaded). If it is slow, show the grid version first.
+      const fadeOut = wait(reduceMotion ? 0 : 140);
+      const patience = Promise.race([fullReady, wait(450)]);
+
+      Promise.all([fadeOut, patience]).then(() => {
+        if (mine !== token) return;             // a newer image was requested meanwhile
+
+        const fullOk = loader.complete && loader.naturalWidth > 0;
+        lbImg.src = fullOk ? full : thumb;
         lbImg.alt = el.alt || '';
         counter.textContent = pad(index + 1) + ' / ' + pad(total);
         caption.textContent = el.alt || '';
 
         const reveal = () => window.requestAnimationFrame(() => lbImg.classList.remove('lb-fading'));
         if (lbImg.decode) lbImg.decode().then(reveal, reveal); else reveal();
+
+        // slow connection: swap in the sharp version as soon as it has arrived
+        if (!fullOk) {
+          fullReady.then(() => {
+            if (mine !== token || !(loader.naturalWidth > 0)) return;
+            const swap = () => { if (mine === token) lbImg.src = full; };
+            if (loader.decode) loader.decode().then(swap, swap); else swap();
+          });
+        }
 
         preload(index + 1);
         preload(index - 1);
