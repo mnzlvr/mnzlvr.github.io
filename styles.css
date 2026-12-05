@@ -1202,3 +1202,5 @@ html.lb-open {
     transition: none !important;
   }
 }
+
+.container img { height: auto; }
