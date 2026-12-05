@@ -1012,3 +1012,193 @@ header::before {
 .footer-wrap .footer {
   border-top: none;
 }
+
+/* =========================================
+   UX UPDATE: logo link, hiding header, image fade-in,
+   lightbox, contact page. Paste at the very end of styles.css
+   ========================================= */
+
+/* Logo is now a link */
+a.logo {
+  color: var(--text);
+  text-decoration: none;
+}
+
+/* Header hides on scroll down, returns on scroll up */
+header {
+  transition: transform 0.35s ease;
+}
+header.header-hidden {
+  transform: translateY(-100%);
+}
+
+/* Images fade in as they load (class added by script.js) */
+img.fade-img {
+  opacity: 0;
+  transition: opacity 0.7s ease, filter 0.3s ease;
+  animation: none;
+}
+img.fade-img.loaded {
+  opacity: 1;
+}
+
+/* LIGHTBOX */
+html.lb-open {
+  overflow: hidden;
+}
+
+#lightbox {
+  height: 100vh;
+  height: 100dvh;                 /* iPhone Safari: the visible height */
+  touch-action: none;
+  visibility: hidden;             /* keeps the hidden lightbox out of tab order */
+  transition: opacity 0.3s ease, visibility 0s linear 0.3s;
+}
+#lightbox.active {
+  visibility: visible;
+  transition: opacity 0.3s ease, visibility 0s;
+}
+
+#lightbox img {
+  max-height: 80vh;               /* leaves room for the caption */
+  max-height: 80dvh;
+}
+#lightbox.active img.lb-fading {
+  opacity: 0;
+  transform: scale(0.985);
+}
+
+.lb-counter,
+.lb-caption {
+  position: absolute;
+  z-index: 10001;
+  pointer-events: none;
+  color: #9a9a9a;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+#lightbox.active .lb-counter,
+#lightbox.active .lb-caption {
+  opacity: 1;
+}
+
+.lb-counter {
+  top: max(22px, env(safe-area-inset-top));
+  left: 22px;
+  font-size: 0.72rem;
+  letter-spacing: 0.25em;
+}
+
+.lb-caption {
+  left: 0;
+  right: 0;
+  bottom: max(22px, env(safe-area-inset-bottom));
+  padding: 0 1.5rem;
+  text-align: center;
+  font-size: 0.78rem;
+  letter-spacing: 0.1em;
+}
+.lb-caption:empty {
+  display: none;
+}
+
+/* Touch screens: no arrow buttons, swipe instead */
+@media (hover: none), (pointer: coarse) {
+  #prev-btn,
+  #next-btn {
+    display: none;
+  }
+}
+
+/* CONTACT PAGE */
+.contact-page {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 2.5rem 1.5rem 5rem;
+  text-align: center;
+}
+
+.contact-services {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem 1.8rem;
+  list-style: none;
+  margin: 0 0 1.8rem;
+  padding: 0;
+  text-transform: uppercase;
+  letter-spacing: 0.22em;
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+
+.contact-lead {
+  max-width: 520px;
+  margin: 0 auto 2.6rem;
+  color: var(--muted);
+  line-height: 1.9;
+}
+
+.contact-email {
+  display: inline-block;
+  font-size: clamp(0.95rem, 4.2vw, 1.8rem);
+  letter-spacing: 0.02em;
+  color: var(--text);
+  text-decoration: none;
+  padding-bottom: 0.45rem;
+  border-bottom: 1px solid #444;
+  overflow-wrap: anywhere;
+  transition: border-color 0.3s ease;
+}
+.contact-email:hover {
+  border-color: var(--text);
+}
+
+.contact-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.8rem;
+  margin-top: 2.2rem;
+}
+
+.btn {
+  display: inline-block;
+  font: inherit;
+  font-size: 0.72rem;
+  font-weight: 400;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--text);
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  padding: 0.9rem 1.6rem;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.25s ease, border-color 0.25s ease;
+}
+.btn:hover {
+  background: var(--surface);
+  border-color: #444;
+}
+
+.contact-meta {
+  margin-top: 3.5rem;
+  padding-top: 1.8rem;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 0.8rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+/* Respect "reduce motion" settings */
+@media (prefers-reduced-motion: reduce) {
+  header,
+  img.fade-img,
+  #lightbox,
+  #lightbox img {
+    transition: none !important;
+  }
+}
