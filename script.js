@@ -39,7 +39,7 @@
      3. Images fade in as soon as they have loaded
      --------------------------------------------------------- */
   document
-    .querySelectorAll('.container img, .category-card img, .about-image img, .hero-bg')
+    .querySelectorAll('.container img, .category-card img, .strip-item img, .about-image img, .hero-bg')
     .forEach(img => {
       img.classList.add('fade-img');
       const done = () => img.classList.add('loaded');
@@ -268,4 +268,11 @@
       timer = setTimeout(() => { btn.textContent = original; }, 2000);
     });
   });
+
+  /* ---------------------------------------------------------
+     7. Right-click is allowed again.
+        Older pages may still contain a small inline script that blocked it;
+        this lets the menu through even if that script is still there.
+     --------------------------------------------------------- */
+  window.addEventListener('contextmenu', e => e.stopImmediatePropagation(), true);
 })();

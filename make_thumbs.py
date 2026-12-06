@@ -2,11 +2,16 @@
 """
 make_thumbs.py
 ==============
-Run this in the same folder as index.html (the root of your website).
+Build step for the website. It is run automatically by GitHub every time the
+site is published (see .github/workflows/deploy.yml), so you normally never
+run it yourself. It can also be run by hand on your own computer:
+
+    python3 make_thumbs.py            (Windows:  py make_thumbs.py)
+    python3 make_thumbs.py --force    (rebuild every thumbnail)
 
 What it does
-  1. Reads live.html and film.html and finds every gallery photo
-     (images/live/xxx.jpg and images/film/xxx.jpg: your 2048px web exports).
+  1. Reads live.html, film.html and index.html and finds every photo from
+     images/live and images/film (your 2048px web exports).
   2. Creates two small versions of each photo in a "thumbs" folder:
          images/live/thumbs/xxx-720.jpg   and   images/live/thumbs/xxx-1280.jpg
   3. Rewrites the <img> tags so the gallery grid loads the small versions
@@ -14,15 +19,15 @@ What it does
      still opens your full 2048px photo. It also writes every photo's
      width and height into the tag, so the page no longer jumps around
      while images load.
+  4. Gives styles.css and script.js a version code based on their contents
+     (styles.css?v=1a2b3c4d) in every page, so visitors' browsers always
+     fetch the newest copy after you change them. No more manual numbers.
 
-It is safe to run again whenever you add photos: thumbnails that already
-exist are skipped, and tags that were already converted are left alone.
 Your original photos are never modified.
-
-Usage:   python3 make_thumbs.py            (Windows:  py make_thumbs.py)
-         python3 make_thumbs.py --force    (rebuild every thumbnail)
 """
 
+import hashlib
+import os
 import re
 import sys
 from pathlib import Path
@@ -39,17 +44,18 @@ except ImportError:
 
 # ----------------------------- settings -----------------------------
 ROOT = Path(__file__).resolve().parent
-PAGES = ["live.html", "film.html"]
+PAGES = ["live.html", "film.html", "index.html"]
 
 WIDTHS = (720, 1280)                 # thumbnail widths in pixels
 QUALITY = {720: 78, 1280: 80}        # JPEG quality per size
 
-# Tells the browser how wide the photo is on screen so it can pick the right
+# Tells the browser how wide a gallery photo is on screen so it can pick the right
 # file. It mirrors the gallery columns in styles.css:
-#   up to 400px wide: 1 column | up to 800px: 2 columns | up to 1000px: 3 | wider: 4
-# If you change the number of columns in the CSS, update this line and run
-# the script again (no --force needed).
-SIZES = "(max-width: 400px) 100vw, (max-width: 800px) 50vw, (max-width: 1000px) 33vw, 25vw"
+#   up to 600px wide: 1 column | up to 900px: 2 | up to 1200px: 3 | wider: 4
+# A single photo can override this with its own data-sizes="..." attribute
+# (used for the cards and the "Selected work" strip on the home page).
+# Add the attribute data-no-thumbs to a photo that must stay full size (the hero).
+SIZES = "(max-width: 600px) 100vw, (max-width: 900px) 50vw, (max-width: 1200px) 33vw, 25vw"
 # --------------------------------------------------------------------
 
 IMG_TAG = re.compile(r"<img\b[^>]*>", re.I)
@@ -57,9 +63,13 @@ ORIGINAL = re.compile(r"^images/(live|film)/([^/]+)\.jpe?g$", re.I)
 RESAMPLE = getattr(getattr(Image, "Resampling", Image), "LANCZOS")
 
 
-def attr(tag, name):
-    m = re.search(r'(?<![\w-])' + re.escape(name) + r'="([^"]*)"', tag)
-    return m.group(1) if m else None
+ATTR = re.compile(r'([^\s=<>"/]+)(?:="([^"]*)")?')
+
+
+def parse_attrs(tag):
+    """[(name, value-or-None), ...] in the order they appear in the <img> tag."""
+    inner = tag[len("<img"):].rstrip(">").rstrip("/")
+    return [(m.group(1), m.group(2)) for m in ATTR.finditer(inner)]
 
 
 def make_variants(orig_path, thumbs_dir, stem, force, stats):
@@ -96,8 +106,12 @@ def make_variants(orig_path, thumbs_dir, stem, force, stats):
 
 
 def convert(tag, force, stats):
-    src = attr(tag, "src")
-    original = attr(tag, "data-full") or src
+    attrs = parse_attrs(tag)
+    d = dict(attrs)
+    if "data-no-thumbs" in d:
+        return tag                                   # e.g. the hero image: keep full size
+
+    original = d.get("data-full") or d.get("src")
     m = ORIGINAL.match(original or "")
     if not m:
         return tag                                   # not a gallery photo: leave untouched
@@ -115,57 +129,75 @@ def convert(tag, force, stats):
     base = f"images/{folder}/thumbs"
     first_w, first_h, first_name = variants[0]
     srcset = ", ".join(f"{base}/{name} {w}w" for w, h, name in variants)
+    sizes = d.get("data-sizes") or SIZES
 
     stats["photos"] += 1
     stats["orig_bytes"] += orig_path.stat().st_size
     stats["thumb_bytes"] += (thumbs_dir / first_name).stat().st_size
 
-    alt = attr(tag, "alt")
-    loading = attr(tag, "loading") or "lazy"
-    new = (
-        f'<img src="{base}/{first_name}" srcset="{srcset}" sizes="{SIZES}" '
-        f'data-full="{original}" width="{first_w}" height="{first_h}"'
-    )
-    if alt is not None:
-        new += f' alt="{alt}"'
-    new += f' loading="{loading}" decoding="async">'
-    return new
+    # keep every other attribute (alt, class, loading, data-sizes ...) exactly as written
+    skip = {"src", "srcset", "sizes", "data-full", "width", "height"}
+    rest = [(k, v) for k, v in attrs if k not in skip]
+    names = {k for k, _ in rest}
+    if "loading" not in names:
+        rest.append(("loading", "lazy"))
+    if "decoding" not in names:
+        rest.append(("decoding", "async"))
+
+    parts = [
+        f'src="{base}/{first_name}"',
+        f'srcset="{srcset}"',
+        f'sizes="{sizes}"',
+        f'data-full="{original}"',
+        f'width="{first_w}"',
+        f'height="{first_h}"',
+    ]
+    parts += [k if v is None else f'{k}="{v}"' for k, v in rest]
+    return "<img " + " ".join(parts) + ">"
 
 
-def bump_versions(text):
-    """styles.css?v=5 -> ?v=6 (same for script.js) so browsers fetch the fresh files."""
-    return re.sub(
-        r"((?:styles\.css|script\.js)\?v=)(\d+)",
-        lambda m: m.group(1) + str(int(m.group(2)) + 1),
-        text,
-    )
+def fingerprints():
+    """A short code taken from the contents of styles.css and script.js."""
+    codes = {}
+    for name in ("styles.css", "script.js"):
+        p = ROOT / name
+        if p.exists():
+            codes[name] = hashlib.sha1(p.read_bytes()).hexdigest()[:8]
+    return codes
+
+
+def apply_fingerprints(text, codes):
+    """styles.css -> styles.css?v=1a2b3c4d (the code changes only when the file changes)."""
+    def sub(m):
+        name = m.group(1)
+        return f"{name}?v={codes[name]}" if name in codes else m.group(0)
+    return re.sub(r'(styles\.css|script\.js)(?:\?v=[\w.-]*)?(?=")', sub, text)
 
 
 def main():
     force = "--force" in sys.argv
+    in_actions = os.environ.get("GITHUB_ACTIONS") == "true"
     stats = {"photos": 0, "created": 0, "skipped": 0, "orig_bytes": 0, "thumb_bytes": 0, "missing": []}
     changed_pages = []
+    codes = fingerprints()
 
-    for page in PAGES:
-        path = ROOT / page
-        if not path.exists():
-            print(f"  ! {page} not found next to this script, skipping")
-            continue
-
+    for path in sorted(ROOT.glob("*.html")):
         with open(path, "r", encoding="utf-8", newline="") as f:
             raw = f.read()
         crlf = "\r\n" in raw
         text = raw.replace("\r\n", "\n")
 
-        new_text = IMG_TAG.sub(lambda m: convert(m.group(0), force, stats), text)
+        new_text = text
+        if path.name in PAGES:
+            new_text = IMG_TAG.sub(lambda m: convert(m.group(0), force, stats), new_text)
+        new_text = apply_fingerprints(new_text, codes)
 
         if new_text != text:
-            new_text = bump_versions(new_text)
             if crlf:
                 new_text = new_text.replace("\n", "\r\n")
             with open(path, "w", encoding="utf-8", newline="") as f:
                 f.write(new_text)
-            changed_pages.append(page)
+            changed_pages.append(path.name)
 
     print()
     print(f"Photos processed:      {stats['photos']}")
@@ -178,9 +210,8 @@ def main():
         print("\nThese photos are referenced in the HTML but were not found, so they were left as they are:")
         for name in stats["missing"]:
             print("   -", name)
-    if changed_pages or stats["created"]:
-        print("\nNow upload: the new 'thumbs' folders (inside images/live and images/film),")
-        print("then the updated page(s). Upload the thumbs first.")
+    if not in_actions and (changed_pages or stats["created"]):
+        print("\nRunning by hand: upload the new 'thumbs' folders and the changed pages to GitHub.")
 
 
 if __name__ == "__main__":
