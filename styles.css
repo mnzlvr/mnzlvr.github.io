@@ -1204,3 +1204,139 @@ html.lb-open {
 }
 
 .container img { height: auto; }
+
+/* =========================================
+   PHONE LAYOUT + HOME PAGE + 404 PAGE
+   Paste at the very end of styles.css
+   ========================================= */
+
+/* ---- Galleries: 4 columns, then 3, 2 and 1 on phones ---- */
+.container {
+  column-count: 4;
+}
+@media (max-width: 1200px) {
+  .container { column-count: 3; }
+}
+@media (max-width: 900px) {
+  .container { column-count: 2; }
+}
+@media (max-width: 600px) {
+  .container {
+    column-count: 1;
+    padding: 0;
+  }
+  .container img {
+    margin-bottom: 0.6rem;
+  }
+  .gallery-section {
+    padding: 1rem 0.6rem 4rem;
+  }
+  .page-header {
+    padding: 0 1.25rem;
+  }
+}
+
+/* ---- Home page ---- */
+
+/* photos carry width/height attributes (they stop layout jumps), so tell the
+   browser to keep the CSS crop (4:3) instead of the attribute height */
+.category-card img,
+.strip-item img {
+  height: auto;
+}
+
+@media (max-width: 700px) {
+  .home-grid {
+    grid-template-columns: 1fr;
+    gap: 1.2rem;
+    padding: 2rem 1rem;
+  }
+}
+
+.selected {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 2rem 2.5rem 3rem;
+}
+
+.section-label {
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 0.3em;
+  font-size: 0.78rem;
+  font-weight: 300;
+  color: var(--muted);
+  margin: 0 0 2rem;
+}
+
+.strip {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.5rem;
+}
+
+.strip-item {
+  display: block;
+  overflow: hidden;
+  background: var(--surface);
+}
+
+.strip-item img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  transition: opacity 0.7s ease, filter 0.3s ease, transform 0.6s ease;
+}
+
+.strip-item:hover img {
+  filter: brightness(1.12);
+  transform: scale(1.03);
+}
+
+@media (max-width: 700px) {
+  .strip { grid-template-columns: repeat(2, 1fr); }
+  .selected { padding: 1rem 1rem 2rem; }
+}
+
+.home-cta {
+  text-align: center;
+  padding: 2rem 1.5rem 5rem;
+}
+.home-cta p {
+  color: var(--muted);
+  letter-spacing: 0.1em;
+  margin-bottom: 1.6rem;
+}
+
+/* ---- 404 page ---- */
+.notfound {
+  min-height: 60vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 4rem 1.5rem;
+}
+.notfound-code {
+  font-size: clamp(4.5rem, 20vw, 9rem);
+  font-weight: 300;
+  letter-spacing: 0.12em;
+  line-height: 1;
+  color: #2f2f2f;
+  margin: 0 0 1.5rem;
+}
+.notfound-title {
+  font-size: 1.1rem;
+  font-weight: 300;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  margin: 0 0 1rem;
+}
+.notfound-text {
+  color: var(--muted);
+  max-width: 420px;
+  line-height: 1.8;
+  margin-bottom: 2rem;
+}
