@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#0e0e0e">
+  <title>Page not found — Oliver Muñoz Photography</title>
+  <meta name="robots" content="noindex">
+
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon.png">
+  <link rel="stylesheet" href="/styles.css">
+  <link href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <header>
+  <a href="/index.html" class="logo">OLIVER MUÑOZ</a>
+
+  <div class="mobile-menu-icon" id="mobileMenuButton">☰</div>
+
+  <div class="mobile-menu" id="mobileMenu">
+    <a href="/index.html">Home</a>
+    <a href="/live.html">Live</a>
+    <a href="/film.html">Film</a>
+    <a href="/about.html">About</a>
+    <a href="/contact.html">Contact</a>
+   </div>
+
+   <nav>
+    <ul>
+      <li><a href="/index.html">Home</a></li>
+      <li><a href="/live.html">Live</a></li>
+      <li><a href="/film.html">Film</a></li>
+      <li><a href="/about.html">About</a></li>
+      <li><a href="/contact.html">Contact</a></li>
+    </ul>
+   </nav>
+</header>
+
+  <main class="notfound">
+    <p class="notfound-code">404</p>
+    <h1 class="notfound-title">Page not found</h1>
+    <p class="notfound-text">The page you are looking for does not exist or has moved.</p>
+    <div class="contact-actions">
+      <a class="btn" href="/index.html">Back to home</a>
+      <a class="btn" href="/live.html">Live</a>
+      <a class="btn" href="/film.html">Film</a>
+    </div>
+  </main>
+
+  <footer class="footer-wrap">
+  <div class="footer">
+    © 2026 Oliver Muñoz | All Rights Reserved
+  </div>
+
+  <div class="social-icons" aria-label="social links">
+    <a href="https://www.instagram.com/mnzlvr" target="_blank" rel="noopener">
+      <img src="/assets/icon-instagram-250.png" alt="Instagram">
+    </a>
+
+    <a href="mailto:contact@olivermunozphotography.com">
+      <img src="/assets/icon-mail-250.png" alt="Email">
+    </a>
+  </div>
+
+  <div class="footer-legal-container">
+    <a href="/legal-notice.html" class="footer-legal-link">Impressum / Legal Notice</a>
+    <a href="/privacy-policy.html" class="footer-legal-link">Datenschutz / Privacy Policy</a>
+  </div>
+  </footer>
+
+<script src="/script.js"></script>
+
+<script>
+  const mobileMenuButton = document.getElementById("mobileMenuButton");
+  const mobileMenu = document.getElementById("mobileMenu");
+
+  mobileMenuButton.addEventListener("click", () => {
+    mobileMenu.style.display =
+      mobileMenu.style.display === "flex" ? "none" : "flex";
+  });
+</script>
+
+</body>
+</html>
