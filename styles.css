@@ -1340,3 +1340,27 @@ html.lb-open {
   line-height: 1.8;
   margin-bottom: 2rem;
 }
+
+/* LIGHTBOX: photo as large as possible.
+   script.js sets --lb-bottom to the exact height the caption needs. */
+#lightbox {
+  --lb-bottom: 16px;
+  padding: 16px 16px var(--lb-bottom);
+}
+#lightbox img {
+  max-width: calc(100vw - 32px);
+  max-height: calc(100vh - 16px - var(--lb-bottom));
+  max-height: calc(100dvh - 16px - var(--lb-bottom));
+}
+
+/* Phones: photo edge to edge */
+@media (max-width: 600px) {
+  #lightbox {
+    padding-left: 0;
+    padding-right: 0;
+  }
+  #lightbox img {
+    max-width: 100vw;
+    border-radius: 0;
+  }
+}
