@@ -122,6 +122,16 @@
     const caption = lb.querySelector('.lb-caption');
 
     const total = galleryImgs.length;
+
+    // Keep the photo as large as possible: reserve only the height the caption
+    // really needs (it can wrap to two lines on a phone), not a fixed guess.
+    const fitToCaption = () => {
+      const h = caption.offsetHeight;
+      const bottom = parseFloat(getComputedStyle(caption).bottom) || 0;
+      lb.style.setProperty('--lb-bottom', (h ? h + bottom + 10 : 16) + 'px');
+    };
+    if ('ResizeObserver' in window) new ResizeObserver(fitToCaption).observe(caption);
+    window.addEventListener('resize', fitToCaption);
     const pad = n => String(n).padStart(2, '0');
     let index = 0;
     let token = 0;       // lets a newer request cancel an older one (fast swiping)
@@ -167,6 +177,7 @@
         lbImg.alt = el.alt || '';
         counter.textContent = pad(index + 1) + ' / ' + pad(total);
         caption.textContent = el.alt || '';
+        fitToCaption();
 
         const reveal = () => window.requestAnimationFrame(() => lbImg.classList.remove('lb-fading'));
         if (lbImg.decode) lbImg.decode().then(reveal, reveal); else reveal();
